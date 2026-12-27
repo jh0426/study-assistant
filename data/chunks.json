@@ -1,0 +1,104 @@
+[
+  {
+    "id": "4b1b4068-ffb3-507b-a22c-5cdbc4e6d0d8",
+    "filename": "Bài giảng Nhập môn Học máy - Chương 1.pdf",
+    "page": 1,
+    "text": "TÀI LIỆU HỌC TẬP MẪU • MÔN NHẬP MÔN TRÍ TUỆ NHÂN TẠO & HỌC MÁY Chương 1: Tổng quan về Học máy và Các mô hình Cơ bản Phân loại bài toán, Hồi quy tuyến tính, Cây quyết định, Overfitting và Đánh giá mô hình 1. Khái niệm và Phân loại Học máy (Machine Learning) Học máy là một nhánh của Trí tuệ nhân tạo cho phép hệ thống máy tính tự học quy luật từ dữ liệu quá khứ để đưa ra dự đoán hoặc quyết định trên dữ liệu mới mà không cần lập trình cứng từng quy tắc. Một hệ thống học máy điển hình gồm ba thành ph"
+  },
+  {
+    "id": "d750566e-85bc-51de-8d5d-03b030e09e1e",
+    "filename": "Bài giảng Nhập môn Học máy - Chương 1.pdf",
+    "page": 1,
+    "text": "dữ liệu mới mà không cần lập trình cứng từng quy tắc. Một hệ thống học máy điển hình gồm ba thành phần cốt lõi: tập dữ liệu huấn luyện (Training Data), mô hình toán học (Model) và hàm mất mát (Loss Function) dùng để đo sai số dự đoán. Dựa trên cách cung cấp dữ liệu và mục tiêu bài toán, học máy được chia thành ba nhóm chính: Học có giám sát (Supervised Learning), Học không giám sát (Unsupervised Learning) và Học tăng cường (Reinforcement Learning). Nhóm học máy Đặc điểm dữ liệu Mục tiêu chính Ví"
+  },
+  {
+    "id": "20dc2dd5-2372-5f54-b46f-e1e8b630782d",
+    "filename": "Bài giảng Nhập môn Học máy - Chương 1.pdf",
+    "page": 1,
+    "text": "earning) và Học tăng cường (Reinforcement Learning). Nhóm học máy Đặc điểm dữ liệu Mục tiêu chính Ví dụ thuật toán & ứng dụng Học có giám sát (Supervised Learning) Dữ liệu đầu vào đi kèm nhãn đáp án đúng (y). Dự đoán giá trị liên tục (Hồi quy) hoặc phân nhóm nhãn rời rạc (Phân loại). Linear Regression, Decision Tree, SVM. Ứng dụng: dự đoán giá nhà, lọc thư rác. Học không giám sát (Unsupervised Learning) Chỉ có dữ liệu đầu vào, không có nhãn đáp án. Khám phá cấu trúc ẩn, gom cụm dữ liệu tương đồn"
+  },
+  {
+    "id": "bbd4caf5-5044-558f-ba0a-489c72680a71",
+    "filename": "Bài giảng Nhập môn Học máy - Chương 1.pdf",
+    "page": 1,
+    "text": "rning) Chỉ có dữ liệu đầu vào, không có nhãn đáp án. Khám phá cấu trúc ẩn, gom cụm dữ liệu tương đồng hoặc giảm chiều dữ liệu. K-Means Clustering, PCA. Ứng dụng: phân khúc khách hàng, phát hiện bất thường. Học tăng cường (Reinforcement Learning) Tác nhân (Agent) tương tác với môi trường và nhận phần thưởng (Reward). Học chiến lược hành động tối ưu để tối đa hóa tổng phần thưởng dài hạn. Q-Learning, PPO. Ứng dụng: robot tự hành, chơi cờ vây, tối ưu điều phối. 2. Hồi quy tuyến tính (Linear Regress"
+  },
+  {
+    "id": "46fb43b0-db09-57de-b3cc-bb49fde7e32a",
+    "filename": "Bài giảng Nhập môn Học máy - Chương 1.pdf",
+    "page": 1,
+    "text": ", PPO. Ứng dụng: robot tự hành, chơi cờ vây, tối ưu điều phối. 2. Hồi quy tuyến tính (Linear Regression) và Gradient Descent Hồi quy tuyến tính là thuật toán nền tảng của học có giám sát dùng để dự đoán một biến đầu ra liên tục ŷ dựa trên tổ hợp tuyến tính của các đặc trưng đầu vào x1, x2, …, xn. Mô hình biểu diễn mối quan hệ này thông qua tập trọng số w và hệ số chặn b. ŷ = w1x1 + w2x2 + … + wnxn + b Để đánh giá mức độ sai lệch giữa giá trị dự đoán ŷi và giá trị thực tế yi trên N mẫu dữ liệu, t"
+  },
+  {
+    "id": "89ab921b-7698-5671-8dc9-b8c0ea5ca1ea",
+    "filename": "Bài giảng Nhập môn Học máy - Chương 1.pdf",
+    "page": 1,
+    "text": " + b Để đánh giá mức độ sai lệch giữa giá trị dự đoán ŷi và giá trị thực tế yi trên N mẫu dữ liệu, ta sử dụng hàm mất mát Sai số bình phương trung bình (MSE – Mean Squared Error): Nhập môn Học máy — Chương 1 (Tài liệu mẫu) Page 1 of 3"
+  },
+  {
+    "id": "98286ab2-624b-57f2-821b-579cdc675c8e",
+    "filename": "Bài giảng Nhập môn Học máy - Chương 1.pdf",
+    "page": 2,
+    "text": "MSE = (1 / N) × ∑i=1..N (yi − ŷi)2 Thuật toán Tối ưu Gradient Descent Gradient Descent là thuật toán lặp dùng để tìm bộ trọng số w sao cho hàm mất mát đạt giá trị nhỏ nhất. Tại mỗi bước lặp, trọng số được cập nhật theo hướng ngược chiều đạo hàm (gradient) của hàm mất mát với một bước nhảy gọi là tốc độ học (Learning Rate, ký hiệu α): wmới = wcũ − α × (∂MSE / ∂w) Nếu α quá nhỏ: Mô hình hội tụ rất chậm, cần nhiều vòng lặp và tốn tài nguyên tính toán. Nếu α quá lớn: Bước nhảy vượt quá điểm cực tiểu"
+  },
+  {
+    "id": "1b0c5a8e-ad84-526a-8c6a-5c46250de5f7",
+    "filename": "Bài giảng Nhập môn Học máy - Chương 1.pdf",
+    "page": 2,
+    "text": "hậm, cần nhiều vòng lặp và tốn tài nguyên tính toán. Nếu α quá lớn: Bước nhảy vượt quá điểm cực tiểu, khiến sai số dao động mạnh hoặc phân kỳ (không hội tụ). 3. Cây quyết định (Decision Tree) và Độ đo Gini Cây quyết định là mô hình học có giám sát hoạt động bằng cách liên tục chia nhỏ tập dữ liệu dựa trên các điều kiện kiểm tra từng đặc trưng, tạo thành cấu trúc cây gồm nút gốc (Root Node), các nút trong (Internal Nodes) và nút lá (Leaf Nodes) chứa kết quả dự đoán cuối cùng. Để chọn đặc trưng tố"
+  },
+  {
+    "id": "89e54226-a839-5ec1-845b-d4a4f63728cf",
+    "filename": "Bài giảng Nhập môn Học máy - Chương 1.pdf",
+    "page": 2,
+    "text": "t trong (Internal Nodes) và nút lá (Leaf Nodes) chứa kết quả dự đoán cuối cùng. Để chọn đặc trưng tốt nhất làm điều kiện phân nhánh tại mỗi nút, thuật toán CART sử dụng độ đo tạp chất Gini (Gini Impurity). Một nút có độ đo Gini bằng 0 nghĩa là toàn bộ mẫu trong nút đó đều thuộc cùng một lớp duy nhất (tinh khiết tuyệt đối). Gini(D) = 1 − ∑k=1..C (pk)2 Trong đó C là tổng số lớp phân loại và pk là tỷ lệ các mẫu thuộc lớp k trong tập dữ liệu D tại nút đang xét. Thuật toán sẽ chọn phép chia giúp giảm"
+  },
+  {
+    "id": "701ac4d9-0acb-5e0b-b4ab-9d9531534e5c",
+    "filename": "Bài giảng Nhập môn Học máy - Chương 1.pdf",
+    "page": 2,
+    "text": " lệ các mẫu thuộc lớp k trong tập dữ liệu D tại nút đang xét. Thuật toán sẽ chọn phép chia giúp giảm tổng độ đo Gini có trọng số ở các nút con nhiều nhất. Ngoài Gini, thuật toán ID3 và C4.5 sử dụng Entropy và Information Gain để đánh giá độ hỗn loạn của dữ liệu. Ưu điểm lớn của Cây quyết định là dễ diễn giải trực quan và không yêu cầu chuẩn hóa thang đo dữ liệu, nhưng nhược điểm là rất dễ bị quá khớp nếu cây phát triển quá sâu. Để khắc phục, ta áp dụng kỹ thuật cắt tỉa cây (Pruning) hoặc giới hạ"
+  },
+  {
+    "id": "566abe25-8f7d-556b-a083-e3067e11b16e",
+    "filename": "Bài giảng Nhập môn Học máy - Chương 1.pdf",
+    "page": 2,
+    "text": "hớp nếu cây phát triển quá sâu. Để khắc phục, ta áp dụng kỹ thuật cắt tỉa cây (Pruning) hoặc giới hạn độ sâu tối đa (max_depth). 4. Overfitting, Underfitting và Kỹ thuật Regularization Mục tiêu tối thượng của học máy không phải là đạt điểm tuyệt đối trên tập huấn luyện, mà là khả năng tổng quát hóa (Generalization) — tức là dự đoán chính xác trên dữ liệu mới chưa từng thấy. Underfitting (Chưa khớp): Mô hình quá đơn giản nên không nắm bắt được quy luật của dữ liệu. Sai số cao trên cả tập huấn luy"
+  },
+  {
+    "id": "5c83c9cd-3f67-5516-9668-50f6efe6f8ea",
+    "filename": "Bài giảng Nhập môn Học máy - Chương 1.pdf",
+    "page": 2,
+    "text": "): Mô hình quá đơn giản nên không nắm bắt được quy luật của dữ liệu. Sai số cao trên cả tập huấn luyện lẫn tập kiểm thử. Overfitting (Quá khớp): Mô hình quá phức tạp, học thuộc lòng cả nhiễu (noise) trong tập huấn luyện. Sai số rất thấp trên tập huấn luyện nhưng lại tăng vọt khi chạy trên dữ liệu kiểm thử. Nhập môn Học máy — Chương 1 (Tài liệu mẫu) Page 2 of 3"
+  },
+  {
+    "id": "a41154c7-52ac-5f41-a04d-5c36cee8363d",
+    "filename": "Bài giảng Nhập môn Học máy - Chương 1.pdf",
+    "page": 3,
+    "text": "Cách nhận biết nhanh: Nếu độ chính xác trên tập Training đạt 99% nhưng trên tập Validation chỉ đạt 72%, mô hình đang bị Overfitting nghiêm trọng. Các phương pháp hạn chế Overfitting 1. Tăng thêm dữ liệu huấn luyện hoặc áp dụng tăng cường dữ liệu (Data Augmentation) để mô hình học được nhiều biến thể hơn. 2. Kiểm định chéo K-Fold (K-Fold Cross-Validation): Chia tập dữ liệu thành K phần bằng nhau, lần lượt dùng K − 1 phần để huấn luyện và 1 phần để kiểm thử, giúp đánh giá mô hình khách quan hơn. 3"
+  },
+  {
+    "id": "0573e843-77e2-540e-a3e2-7a0072d401c6",
+    "filename": "Bài giảng Nhập môn Học máy - Chương 1.pdf",
+    "page": 3,
+    "text": "ần lượt dùng K − 1 phần để huấn luyện và 1 phần để kiểm thử, giúp đánh giá mô hình khách quan hơn. 3. Regularization (Điều chuẩn): Cộng thêm một thành phần phạt vào hàm mất mát để ngăn các trọng số w trở nên quá lớn. Hai dạng phổ biến nhất là L1 Regularization (Lasso) — có thể đưa một số trọng số về đúng 0 để chọn lọc đặc trưng, và L2 Regularization (Ridge) — làm nhỏ đều các trọng số để mô hình mượt hơn. 5. Các chỉ số đánh giá mô hình phân loại Với bài toán phân loại nhị phân (ví dụ: phát hiện e"
+  },
+  {
+    "id": "d6ff175b-2936-565b-a687-b47670a46185",
+    "filename": "Bài giảng Nhập môn Học máy - Chương 1.pdf",
+    "page": 3,
+    "text": "ợt hơn. 5. Các chỉ số đánh giá mô hình phân loại Với bài toán phân loại nhị phân (ví dụ: phát hiện email lừa đảo hoặc chẩn đoán bệnh), kết quả dự đoán được tổng hợp trong Ma trận nhầm lẫn (Confusion Matrix) gồm 4 giá trị: True Positive (TP), True Negative (TN), False Positive (FP) và False Negative (FN). Chỉ số Công thức Ý nghĩa và khi nào nên ưu tiên Accuracy (TP + TN) / (TP + TN + FP + FN) Tỷ lệ dự đoán đúng trên tổng số mẫu. Chỉ nên dùng khi các lớp dữ liệu cân bằng. Precision TP / (TP + FP) "
+  },
+  {
+    "id": "a8d87f2c-d199-5426-850d-90e68fb93b1a",
+    "filename": "Bài giảng Nhập môn Học máy - Chương 1.pdf",
+    "page": 3,
+    "text": " dự đoán đúng trên tổng số mẫu. Chỉ nên dùng khi các lớp dữ liệu cân bằng. Precision TP / (TP + FP) Trong các mẫu dự đoán là Dương tính, có bao nhiêu mẫu đúng thật. Ưu tiên khi báo động giả (FP) gây tốn kém (ví dụ: lọc thư rác). Recall TP / (TP + FN) Trong các mẫu Dương tính thực tế, mô hình phát hiện được bao nhiêu. Ưu tiên khi bỏ sót (FN) rất nguy hiểm (ví dụ: tầm soát ung thư). F1-Score 2 × (Precision × Recall) / (Precision + Recall) Trung bình điều hòa giữa Precision và Recall. Rất phù hợp k"
+  },
+  {
+    "id": "34cf57d2-d471-509b-8f2f-dc29bec5993a",
+    "filename": "Bài giảng Nhập môn Học máy - Chương 1.pdf",
+    "page": 3,
+    "text": "ecision × Recall) / (Precision + Recall) Trung bình điều hòa giữa Precision và Recall. Rất phù hợp khi dữ liệu bị mất cân bằng lớp. Nhập môn Học máy — Chương 1 (Tài liệu mẫu) Page 3 of 3"
+  }
+]

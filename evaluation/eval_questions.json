@@ -1,0 +1,27 @@
+[
+  {
+    "question": "Overfitting là gì và nguyên nhân xảy ra?",
+    "expected_keywords": ["overfitting", "huấn luyện", "tổng quát"],
+    "expected_page": null
+  },
+  {
+    "question": "Cách khắc phục hiện tượng overfitting bằng regularization",
+    "expected_keywords": ["regularization", "overfitting"],
+    "expected_page": null
+  },
+  {
+    "question": "Sự khác nhau giữa học có giám sát và học không giám sát",
+    "expected_keywords": ["giám sát", "nhãn"],
+    "expected_page": null
+  },
+  {
+    "question": "Các chỉ số đánh giá mô hình phân loại như precision và recall",
+    "expected_keywords": ["precision", "recall"],
+    "expected_page": null
+  },
+  {
+    "question": "Cross-validation dùng để làm gì trong học máy?",
+    "expected_keywords": ["validation", "chia"],
+    "expected_page": null
+  }
+]

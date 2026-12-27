@@ -1,0 +1,11 @@
+# Môi trường & bí mật
+venv/
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Dữ liệu cục bộ
+data/*.pdf
+backend/data/
+.DS_Store
