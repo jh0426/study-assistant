@@ -22,24 +22,6 @@ def check_backend_health() -> bool:
         return False
 
 
-def get_correct_idx(q: dict, options: list) -> int:
-    """Chuẩn hóa vị trí đáp án đúng dù backend trả về index (0-3) hay ký tự (A-D)."""
-    raw = q.get("correct_index", q.get("answer_index", q.get("answer", 0)))
-    if isinstance(raw, int) and 0 <= raw < len(options):
-        return raw
-    if isinstance(raw, str):
-        s = raw.strip()
-        if s.isdigit() and 0 <= int(s) < len(options):
-            return int(s)
-        letter_map = {"A": 0, "B": 1, "C": 2, "D": 3}
-        if s.upper() in letter_map and letter_map[s.upper()] < len(options):
-            return letter_map[s.upper()]
-        for i, opt in enumerate(options):
-            if s.lower() == str(opt).strip().lower():
-                return i
-    return 0
-
-
 # ================= SIDEBAR =================
 with st.sidebar:
     st.header("⚙️ Bảng điều khiển")
@@ -148,7 +130,7 @@ with tab_quiz:
             placeholder="Ví dụ: Overfitting và các chỉ số đánh giá mô hình",
         )
     with col2:
-        num_questions = st.number_input("Số câu hỏi", min_value=1, max_value=10, value=3)
+        num_questions = st.number_input("Số câu hỏi", min_value=1, max_value=10, value=5)
 
     if st.button("✨ Tạo đề trắc nghiệm", type="primary"):
         if not topic.strip():
@@ -163,13 +145,12 @@ with tab_quiz:
                     )
                     if resp.status_code == 200:
                         raw_data = resp.json()
-                        questions = raw_data.get("questions", raw_data) if isinstance(raw_data, dict) else raw_data
+                        questions = raw_data.get("questions", [])
                         if not questions:
                             st.warning("Không tạo được câu hỏi nào từ chủ đề này, thử từ khóa khác xem.")
                         else:
                             st.session_state.quiz_questions = questions
-                            st.session_state.quiz_submitted = False
-                            st.session_state.quiz_user_answers = {}
+                            st.session_state.quiz_grade_result = None
                     else:
                         st.error(f"Lỗi {resp.status_code}: {resp.text}")
                 except Exception as e:
@@ -196,33 +177,58 @@ with tab_quiz:
                 st.write("")
 
             submitted = st.form_submit_button("✅ Nộp bài & Chấm điểm", type="primary")
-            if submitted:
-                st.session_state.quiz_user_answers = user_choices
-                st.session_state.quiz_submitted = True
 
-        if st.session_state.get("quiz_submitted"):
+        if submitted:
+            answers_list = [int(user_choices.get(i, 0)) for i in range(len(questions))]
+            with st.spinner("Agent đang chấm bài và phân tích phần cần ôn tập..."):
+                try:
+                    resp = requests.post(
+                        f"{BACKEND_URL}/quiz/grade",
+                        json={"questions": questions, "user_answers": answers_list},
+                        timeout=120,
+                    )
+                    if resp.status_code == 200:
+                        st.session_state.quiz_grade_result = resp.json()
+                    else:
+                        st.error(f"Lỗi chấm bài ({resp.status_code}): {resp.text}")
+                except Exception as e:
+                    st.error(f"Lỗi kết nối khi chấm bài: {e}")
+
+        if st.session_state.get("quiz_grade_result"):
+            grade = st.session_state.quiz_grade_result
+            results = grade.get("results", [])
             st.divider()
-            correct_count = 0
-            total = len(questions)
 
-            for idx, q in enumerate(questions):
+            for idx, res in enumerate(results):
+                q = questions[idx] if idx < len(questions) else {}
                 options = q.get("options", [])
-                correct_idx = get_correct_idx(q, options)
-                chosen_idx = st.session_state.quiz_user_answers.get(idx)
-                explanation = q.get("explanation", "Không có giải thích kèm theo.")
-                source = q.get("source") or q.get("filename") or ""
-                page = q.get("page")
-                ref_txt = f" *(Nguồn: {source} - Trang {page})*" if page else (f" *(Nguồn: {source})*" if source else "")
+                correct_idx = res.get("correct_index", 0)
+                explanation = res.get("explanation", "Không có giải thích kèm theo.")
+                source_file = res.get("source_file") or q.get("source_file") or "Tài liệu"
+                page = res.get("page") or q.get("page")
+                ref_txt = f" *(Nguồn: {source_file} - Trang {page})*" if page else f" *(Nguồn: {source_file})*"
 
-                if chosen_idx == correct_idx:
-                    correct_count += 1
+                if res.get("is_correct"):
                     st.success(f"**Câu {idx + 1}: Chính xác!**\n\n💡 Giải thích: {explanation}{ref_txt}")
                 else:
-                    correct_label = options[correct_idx] if options else str(correct_idx)
+                    correct_label = options[correct_idx] if 0 <= correct_idx < len(options) else str(correct_idx)
                     st.error(
                         f"**Câu {idx + 1}: Chưa đúng.** Đáp án đúng là: **{correct_label}**\n\n"
                         f"💡 Giải thích: {explanation}{ref_txt}"
                     )
 
-            score_pct = (correct_count / total) * 100 if total else 0
-            st.info(f"🎯 **Tổng kết: {correct_count}/{total} câu đúng ({score_pct:.0f}%)**")
+            score = grade.get("score", 0)
+            total = grade.get("total", len(questions))
+            pct = grade.get("percentage")
+            if pct is None:
+                pct = (score / total * 100) if total else 0.0
+            elif total > 0 and score > 0 and pct <= 1.0:
+                pct *= 100
+
+            st.info(f"🎯 **Tổng kết: {score}/{total} câu đúng ({pct:.0f}%)**")
+
+            recommendations = grade.get("study_recommendations", "").strip()
+            if recommendations:
+                st.subheader("📚 Gợi ý phần cần ôn tập từ Agent")
+                with st.container(border=True):
+                    st.markdown(recommendations)
