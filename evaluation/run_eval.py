@@ -14,23 +14,38 @@ TOP_K = 5
 
 def is_relevant(chunk: dict, item: dict) -> bool:
     expected_page = item.get("expected_page")
+    expected_file = item.get("expected_filename")
     if expected_page is not None:
-        return chunk.get("page") == expected_page
+        page_ok = int(chunk.get("page", -1)) == int(expected_page)
+        file_ok = (not expected_file) or (chunk.get("filename") == expected_file)
+        return page_ok and file_ok
 
     text_lower = chunk.get("text", "").lower()
     keywords = [kw.lower() for kw in item.get("expected_keywords", [])]
     return any(kw in text_lower for kw in keywords)
 
 
+def compute_metrics(ranks: list[int | None], latencies: list[float]) -> dict:
+    n = len(ranks)
+    if n == 0:
+        return {"hit1": 0.0, "hit3": 0.0, "hit5": 0.0, "mrr": 0.0, "latency": 0.0}
+
+    hit1 = sum(1 for r in ranks if r is not None and r <= 1) / n * 100
+    hit3 = sum(1 for r in ranks if r is not None and r <= 3) / n * 100
+    hit5 = sum(1 for r in ranks if r is not None and r <= 5) / n * 100
+    mrr = sum((1.0 / r) for r in ranks if r is not None and r <= 5) / n
+    avg_lat = sum(latencies) / n
+    return {"hit1": hit1, "hit3": hit3, "hit5": hit5, "mrr": mrr, "latency": avg_lat}
+
+
 def evaluate_mode(dataset: list[dict], mode: str, top_k: int = TOP_K) -> dict:
-    hits = 0
-    rr_total = 0.0
-    latencies = []
+    all_ranks, all_lat = [], []
+    by_cat = {"semantic": ([], []), "exact": ([], [])}
 
     for item in dataset:
         t0 = time.perf_counter()
         chunks = retrieve(item["question"], mode=mode, top_k=top_k)
-        latencies.append((time.perf_counter() - t0) * 1000)
+        lat_ms = (time.perf_counter() - t0) * 1000
 
         rank = None
         for idx, c in enumerate(chunks, start=1):
@@ -38,16 +53,19 @@ def evaluate_mode(dataset: list[dict], mode: str, top_k: int = TOP_K) -> dict:
                 rank = idx
                 break
 
-        if rank is not None:
-            hits += 1
-            rr_total += 1.0 / rank
+        all_ranks.append(rank)
+        all_lat.append(lat_ms)
 
-    n = len(dataset)
+        cat = item.get("category")
+        if cat in by_cat:
+            by_cat[cat][0].append(rank)
+            by_cat[cat][1].append(lat_ms)
+
     return {
         "mode": mode,
-        "hit_rate": (hits / n) * 100 if n else 0.0,
-        "mrr": rr_total / n if n else 0.0,
-        "avg_latency_ms": sum(latencies) / n if n else 0.0,
+        "overall": compute_metrics(all_ranks, all_lat),
+        "semantic": compute_metrics(*by_cat["semantic"]),
+        "exact": compute_metrics(*by_cat["exact"]),
     }
 
 
@@ -55,24 +73,41 @@ def main():
     eval_file = Path(__file__).parent / "eval_questions.json"
     dataset = json.loads(eval_file.read_text(encoding="utf-8"))
 
-    print(f"Đang đánh giá trên {len(dataset)} câu hỏi (top_k={TOP_K})...\n")
+    print(f"Đang đánh giá trên {len(dataset)} câu hỏi (chấm đúng trang, top_k={TOP_K})...\n")
     results = [evaluate_mode(dataset, mode) for mode in MODES]
 
     lines = [
-        f"| Chế độ tìm kiếm | Hit Rate@{TOP_K} (%) | MRR@{TOP_K} | Độ trễ trung bình (ms) |",
-        "| :--- | :---: | :---: | :---: |",
+        f"### 1. Kết quả tổng hợp ({len(dataset)} câu hỏi)",
+        "",
+        "| Chế độ tìm kiếm | Hit@1 (%) | Hit@3 (%) | Hit@5 (%) | MRR@5 | Độ trễ TB (ms) |",
+        "| :--- | :---: | :---: | :---: | :---: | :---: |",
     ]
     for r in results:
+        o = r["overall"]
         lines.append(
-            f"| `{r['mode']}` | {r['hit_rate']:.1f}% | {r['mrr']:.4f} | {r['avg_latency_ms']:.1f} |"
+            f"| `{r['mode']}` | {o['hit1']:.1f}% | {o['hit3']:.1f}% | {o['hit5']:.1f}% | {o['mrr']:.4f} | {o['latency']:.1f} |"
         )
 
-    table = "\n".join(lines)
-    print(table)
+    lines.extend([
+        "",
+        "### 2. Phân tích theo nhóm câu hỏi (MRR@5 & Hit@1)",
+        "",
+        "| Chế độ tìm kiếm | Diễn giải đồng nghĩa (`semantic`) | Thuật ngữ chính xác (`exact`) |",
+        "| :--- | :---: | :---: |",
+    ])
+    for r in results:
+        s = r["semantic"]
+        e = r["exact"]
+        lines.append(
+            f"| `{r['mode']}` | MRR: {s['mrr']:.4f} (Hit@1: {s['hit1']:.1f}%) | MRR: {e['mrr']:.4f} (Hit@1: {e['hit1']:.1f}%) |"
+        )
+
+    report = "\n".join(lines)
+    print(report)
 
     out_file = Path(__file__).parent / "eval_results.md"
-    out_file.write_text(table + "\n", encoding="utf-8")
-    print(f"\nĐã lưu bảng kết quả vào: {out_file}")
+    out_file.write_text(report + "\n", encoding="utf-8")
+    print(f"\nĐã lưu bảng kết quả mới vào: {out_file}")
 
 
 if __name__ == "__main__":

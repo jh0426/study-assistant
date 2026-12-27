@@ -1,27 +1,134 @@
 [
   {
-    "question": "Overfitting là gì và nguyên nhân xảy ra?",
-    "expected_keywords": ["overfitting", "huấn luyện", "tổng quát"],
-    "expected_page": null
+    "question": "Làm thế nào để hệ thống máy tính tự rút ra quy luật từ các thông tin cũ mà không cần người dùng viết sẵn từng câu lệnh điều kiện?",
+    "category": "semantic",
+    "expected_filename": "Bài giảng Nhập môn Học máy - Chương 1.pdf",
+    "expected_page": 1,
+    "expected_keywords": [
+      "Học máy",
+      "Machine Learning",
+      "dữ liệu quá khứ"
+    ]
   },
   {
-    "question": "Cách khắc phục hiện tượng overfitting bằng regularization",
-    "expected_keywords": ["regularization", "overfitting"],
-    "expected_page": null
+    "question": "Khi xây dựng chương trình dự đoán, thành phần nào đóng vai trò tính toán mức độ sai lệch giữa kết quả đoán và thực tế?",
+    "category": "semantic",
+    "expected_filename": "Bài giảng Nhập môn Học máy - Chương 1.pdf",
+    "expected_page": 1,
+    "expected_keywords": [
+      "hàm mất mát",
+      "Loss Function",
+      "sai số"
+    ]
   },
   {
-    "question": "Sự khác nhau giữa học có giám sát và học không giám sát",
-    "expected_keywords": ["giám sát", "nhãn"],
-    "expected_page": null
+    "question": "Nếu thuật toán bước nhảy quá nhanh khi dò tìm điểm thấp nhất của hàm sai số, hiện tượng gì sẽ xảy ra với kết quả tính toán?",
+    "category": "semantic",
+    "expected_filename": "Bài giảng Nhập môn Học máy - Chương 1.pdf",
+    "expected_page": 2,
+    "expected_keywords": [
+      "phân kỳ",
+      "dao động mạnh",
+      "tốc độ học"
+    ]
   },
   {
-    "question": "Các chỉ số đánh giá mô hình phân loại như precision và recall",
-    "expected_keywords": ["precision", "recall"],
-    "expected_page": null
+    "question": "Làm thế nào để nhận biết một tập hợp dữ liệu nằm ở một nhánh của cây quyết định đã đạt độ thuần khiết tuyệt đối?",
+    "category": "semantic",
+    "expected_filename": "Bài giảng Nhập môn Học máy - Chương 1.pdf",
+    "expected_page": 2,
+    "expected_keywords": [
+      "Gini",
+      "tinh khiết tuyệt đối",
+      "lớp duy nhất"
+    ]
   },
   {
-    "question": "Cross-validation dùng để làm gì trong học máy?",
-    "expected_keywords": ["validation", "chia"],
-    "expected_page": null
+    "question": "Dấu hiệu rõ ràng nhất để biết mô hình đang học vẹt thuộc dạng quá khớp là gì khi so sánh kết quả giữa hai tập dữ liệu?",
+    "category": "semantic",
+    "expected_filename": "Bài giảng Nhập môn Học máy - Chương 1.pdf",
+    "expected_page": 3,
+    "expected_keywords": [
+      "Overfitting",
+      "Training",
+      "Validation"
+    ]
+  },
+  {
+    "question": "Trong bài toán kiểm tra độ hiệu quả của việc phân loại email rác, bảng tổng hợp gồm bốn giá trị kết quả dự đoán gọi là gì?",
+    "category": "semantic",
+    "expected_filename": "Bài giảng Nhập môn Học máy - Chương 1.pdf",
+    "expected_page": 3,
+    "expected_keywords": [
+      "Ma trận nhầm lẫn",
+      "Confusion Matrix",
+      "True Positive"
+    ]
+  },
+  {
+    "question": "Ba thành phần cốt lõi của một hệ thống học máy điển hình gồm Training Data, Model và gì?",
+    "category": "exact",
+    "expected_filename": "Bài giảng Nhập môn Học máy - Chương 1.pdf",
+    "expected_page": 1,
+    "expected_keywords": [
+      "Loss Function",
+      "Training Data",
+      "Model"
+    ]
+  },
+  {
+    "question": "Học máy được chia thành các nhóm chính nào dựa trên mục tiêu và cách cung cấp dữ liệu?",
+    "category": "exact",
+    "expected_filename": "Bài giảng Nhập môn Học máy - Chương 1.pdf",
+    "expected_page": 1,
+    "expected_keywords": [
+      "Supervised Learning",
+      "Unsupervised Learning",
+      "Reinforcement Learning"
+    ]
+  },
+  {
+    "question": "Viết công thức tính MSE được cung cấp trong tài liệu.",
+    "category": "exact",
+    "expected_filename": "Bài giảng Nhập môn Học máy - Chương 1.pdf",
+    "expected_page": 2,
+    "expected_keywords": [
+      "MSE",
+      "Gradient Descent",
+      "yi"
+    ]
+  },
+  {
+    "question": "Thuật toán CART sử dụng độ đo gì để chọn đặc trưng tốt nhất làm điều kiện phân nhánh tại mỗi nút trong cây quyết định?",
+    "category": "exact",
+    "expected_filename": "Bài giảng Nhập môn Học máy - Chương 1.pdf",
+    "expected_page": 2,
+    "expected_keywords": [
+      "Gini Impurity",
+      "CART",
+      "Root Node"
+    ]
+  },
+  {
+    "question": "Phương pháp chia tập dữ liệu thành K phần bằng nhau để kiểm định chéo gọi là gì?",
+    "category": "exact",
+    "expected_filename": "Bài giảng Nhập môn Học máy - Chương 1.pdf",
+    "expected_page": 3,
+    "expected_keywords": [
+      "K-Fold Cross-Validation",
+      "Data Augmentation",
+      "Regularization"
+    ]
+  },
+  {
+    "question": "Công thức tính chỉ số Accuracy được định nghĩa như thế nào?",
+    "category": "exact",
+    "expected_filename": "Bài giảng Nhập môn Học máy - Chương 1.pdf",
+    "expected_page": 3,
+    "expected_keywords": [
+      "Accuracy",
+      "Precision",
+      "TP + TN"
+    ]
   }
 ]
