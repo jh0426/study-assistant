@@ -11,7 +11,7 @@ st.set_page_config(
 )
 
 st.title("🎓 Trợ lý Học tập từ Tài liệu Môn học")
-st.caption("RAG Hybrid Search (Vector + BM25) kèm trích dẫn trang & Agent sinh đề trắc nghiệm")
+st.caption("RAG Hybrid Search (Vector + BM25) hỗ trợ PDF / PowerPoint / Word & Agent sinh đề trắc nghiệm")
 
 
 def check_backend_health() -> bool:
@@ -20,6 +20,21 @@ def check_backend_health() -> bool:
         return res.status_code == 200
     except Exception:
         return False
+
+
+def fetch_chat_history() -> list[dict]:
+    try:
+        res = requests.get(f"{BACKEND_URL}/history", timeout=5)
+        if res.status_code == 200:
+            return res.json().get("history", [])
+    except Exception:
+        pass
+    return []
+
+
+def format_location(filename: str, page) -> str:
+    unit = "Slide" if str(filename).lower().endswith(".pptx") else "Trang"
+    return f"{unit} {page}"
 
 
 # ================= SIDEBAR =================
@@ -32,19 +47,25 @@ with st.sidebar:
         st.error("Backend: Chưa kết nối được (kiểm tra cổng 8000)")
 
     st.divider()
-    st.subheader("📄 Nạp tài liệu PDF")
-    uploaded_file = st.file_uploader("Chọn slide hoặc giáo trình (.pdf)", type=["pdf"])
+    st.subheader("📄 Nạp tài liệu môn học")
+    uploaded_file = st.file_uploader(
+        "Chọn slide hoặc giáo trình (.pdf, .pptx, .docx)",
+        type=["pdf", "pptx", "docx"],
+    )
 
     if st.button("Tải lên & Xử lý", type="primary", use_container_width=True, disabled=uploaded_file is None):
-        with st.spinner("Đang đọc PDF, cắt đoạn và tạo vector..."):
+        with st.spinner("Đang đọc tài liệu, cắt đoạn và tạo vector..."):
             try:
-                files = {"file": (uploaded_file.name, uploaded_file.getvalue(), "application/pdf")}
+                mime_type = uploaded_file.type or "application/octet-stream"
+                files = {"file": (uploaded_file.name, uploaded_file.getvalue(), mime_type)}
                 resp = requests.post(f"{BACKEND_URL}/documents/upload", files=files, timeout=120)
                 if resp.status_code == 200:
                     data = resp.json()
+                    fname = data.get("filename", uploaded_file.name)
+                    unit = "slide" if fname.lower().endswith(".pptx") else "trang"
                     st.success(
-                        f"Đã nạp: **{data.get('filename', uploaded_file.name)}** "
-                        f"({data.get('pages', '?')} trang, {data.get('chunks', '?')} đoạn)"
+                        f"Đã nạp: **{fname}** "
+                        f"({data.get('pages', '?')} {unit}, {data.get('chunks', '?')} đoạn)"
                     )
                 else:
                     st.error(f"Lỗi {resp.status_code}: {resp.text}")
@@ -61,8 +82,12 @@ with st.sidebar:
     )
     top_k = st.slider("Số đoạn trích dẫn (top_k)", min_value=1, max_value=10, value=5)
 
-    if st.button("🗑️ Xóa lịch sử chat", use_container_width=True):
-        st.session_state.messages = []
+    if st.button("🗑️ Xóa toàn bộ lịch sử chat", use_container_width=True):
+        try:
+            requests.delete(f"{BACKEND_URL}/history", timeout=5)
+        except Exception:
+            pass
+        st.session_state.chat_history = []
         st.rerun()
 
 
@@ -71,22 +96,53 @@ tab_chat, tab_quiz = st.tabs(["💬 Hỏi đáp tài liệu (RAG)", "📝 Ôn t�
 
 # --- TAB 1: CHAT RAG ---
 with tab_chat:
-    if "messages" not in st.session_state:
-        st.session_state.messages = []
+    if "chat_history" not in st.session_state:
+        st.session_state.chat_history = fetch_chat_history()
 
-    for msg in st.session_state.messages:
-        with st.chat_message(msg["role"]):
-            st.markdown(msg["content"])
-            if msg.get("citations"):
-                with st.expander(f"📚 Xem {len(msg['citations'])} nguồn trích dẫn"):
-                    for i, c in enumerate(msg["citations"], 1):
+    if not st.session_state.chat_history:
+        st.caption("Chưa có lịch sử hỏi đáp. Hãy nạp tài liệu và đặt câu hỏi ở ô bên dưới.")
+
+    for turn in st.session_state.chat_history:
+        turn_id = turn.get("id")
+        with st.chat_message("user"):
+            col_q, col_del = st.columns([11, 1])
+            with col_q:
+                st.markdown(turn.get("question", ""))
+            with col_del:
+                if turn_id is not None and st.button(
+                    "🗑️",
+                    key=f"del_turn_{turn_id}",
+                    help="Xóa lượt hỏi đáp này",
+                ):
+                    try:
+                        requests.delete(f"{BACKEND_URL}/history/{turn_id}", timeout=5)
+                    except Exception:
+                        pass
+                    st.session_state.chat_history = fetch_chat_history()
+                    st.rerun()
+
+        with st.chat_message("assistant"):
+            st.markdown(turn.get("answer", ""))
+            meta_parts = []
+            if turn.get("mode"):
+                meta_parts.append(f"Chế độ: `{turn['mode']}`")
+            if turn.get("created_at"):
+                meta_parts.append(f"Lưu lúc: {turn['created_at']}")
+            if meta_parts:
+                st.caption(" • ".join(meta_parts))
+
+            citations = turn.get("citations") or []
+            if citations:
+                with st.expander(f"📚 Xem {len(citations)} nguồn trích dẫn"):
+                    for i, c in enumerate(citations, 1):
+                        fname = c.get("filename", "Tài liệu")
+                        loc = format_location(fname, c.get("page", "?"))
                         score = c.get("score")
                         score_txt = f" | Độ khớp: `{score:.4f}`" if isinstance(score, (int, float)) else ""
-                        st.markdown(f"**{i}. {c.get('filename', 'Tài liệu')} — Trang {c.get('page', '?')}**{score_txt}")
+                        st.markdown(f"**{i}. {fname} — {loc}**{score_txt}")
                         st.caption(c.get("snippet", ""))
 
     if prompt := st.chat_input("Nhập câu hỏi về nội dung slide / giáo trình..."):
-        st.session_state.messages.append({"role": "user", "content": prompt})
         with st.chat_message("user"):
             st.markdown(prompt)
 
@@ -96,25 +152,10 @@ with tab_chat:
                     payload = {"question": prompt, "mode": search_mode, "top_k": top_k}
                     resp = requests.post(f"{BACKEND_URL}/chat", json=payload, timeout=120)
                     if resp.status_code == 200:
-                        data = resp.json()
-                        answer = data.get("answer", "Không nhận được câu trả lời.")
-                        citations = data.get("citations", [])
-                        st.markdown(answer)
-                        if citations:
-                            with st.expander(f"📚 Xem {len(citations)} nguồn trích dẫn"):
-                                for i, c in enumerate(citations, 1):
-                                    score = c.get("score")
-                                    score_txt = f" | Độ khớp: `{score:.4f}`" if isinstance(score, (int, float)) else ""
-                                    st.markdown(
-                                        f"**{i}. {c.get('filename', 'Tài liệu')} — Trang {c.get('page', '?')}**{score_txt}"
-                                    )
-                                    st.caption(c.get("snippet", ""))
-                        st.session_state.messages.append(
-                            {"role": "assistant", "content": answer, "citations": citations}
-                        )
+                        st.session_state.chat_history = fetch_chat_history()
+                        st.rerun()
                     else:
-                        err = f"Lỗi từ Backend ({resp.status_code}): {resp.text}"
-                        st.error(err)
+                        st.error(f"Lỗi từ Backend ({resp.status_code}): {resp.text}")
                 except Exception as e:
                     st.error(f"Lỗi kết nối: {e}")
 
@@ -206,7 +247,11 @@ with tab_quiz:
                 explanation = res.get("explanation", "Không có giải thích kèm theo.")
                 source_file = res.get("source_file") or q.get("source_file") or "Tài liệu"
                 page = res.get("page") or q.get("page")
-                ref_txt = f" *(Nguồn: {source_file} - Trang {page})*" if page else f" *(Nguồn: {source_file})*"
+                ref_txt = (
+                    f" *(Nguồn: {source_file} - {format_location(source_file, page)})*"
+                    if page
+                    else f" *(Nguồn: {source_file})*"
+                )
 
                 if res.get("is_correct"):
                     st.success(f"**Câu {idx + 1}: Chính xác!**\n\n💡 Giải thích: {explanation}{ref_txt}")
